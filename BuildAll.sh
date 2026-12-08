@@ -7,7 +7,7 @@ build_and_export() {
     local out="${folder}.tar.gz"
     sudo docker build -t "$name" "./$folder"
     sudo docker create --name "$name" "$name"
-    sudo docker export "$name" | bsdtar -czf - --options xattrheader=SCHILY \
+    sudo docker export "$name" | bsdtar -czf - \
         --exclude=media --exclude=mnt --exclude=root --exclude=srv \
         --exclude=boot --exclude=home --exclude=run --exclude=proc \
         --exclude=sys --exclude=dev --exclude=tmp --exclude=.dockerenv \
@@ -16,17 +16,6 @@ build_and_export() {
     sudo docker rmi "$name"
 }
 
-ALL_ROOTFS=(Ubuntu-26.04 Ubuntu-24.04 Ubuntu-24.04-NoWine Tiny Fedora-Tiny)
-
-options=()
-for r in "${ALL_ROOTFS[@]}"; do
-    options+=("$r" "" OFF)
-done
-
-selected=$(whiptail --checklist "Select rootfses to build:\n\nUse Space to select and Tab to switch focus" 14 60 ${#ALL_ROOTFS[@]} \
-    "${options[@]}" 3>&1 1>&2 2>&3) || exit 0
-
-for item in $selected; do
-    folder=$(echo "$item" | tr -d '"')
-    build_and_export "$folder"
-done
+build_and_export Ubuntu-24.04
+build_and_export Ubuntu-24.04-NoWine
+build_and_export Tiny
